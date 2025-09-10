@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>副業可能時間 算出ツール</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+            line-height: 1.7;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px 30px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+        h1, h2 {
+            color: #0056b3;
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .question-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .question-group h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .input-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        label {
+            font-weight: bold;
+            color: #495057;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            text-align: right;
+            font-size: 1em;
+        }
+        .final-question {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .final-question p {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .final-question .options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 25px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        #result-area {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #eef7ff;
+            border-left: 5px solid #0056b3;
+            border-radius: 8px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        #result-area h2 {
+            margin-top: 0;
+        }
+        #result-time {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #d9534f;
+            text-align: center;
+            margin: 10px 0;
+        }
+        #result-advice {
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+        .breakdown {
+            text-align: center;
+            font-size: 1.1em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>副業可能時間 算出ツール</h1>
+        <p>あなたの1日の平均的な過ごし方を入力するだけで、副業に使える時間を計算します。</p>
+
+        <form id="time-calculator-form">
+            <div class="question-group">
+                <h3>【平日】の平均的な過ごし方 (1日あたり)</h3>
+                <div class="input-row">
+                    <label for="sleep-weekday">睡眠時間</label>
+                    <input type="number" id="sleep-weekday" min="0" max="24" step="0.5" value="7" required> 時間
+                </div>
+                <div class="input-row">
+                    <label for="work-weekday">本業（通勤含む）</label>
+                    <input type="number" id="work-weekday" min="0" max="24" step="0.5" value="9" required> 時間
+                </div>
+                <div class="input-row">
+                    <label for="life-weekday">生活必須時間 (食事・風呂・家事など)</label>
+                    <input type="number" id="life-weekday" min="0" max="24" step="0.5" value="3" required> 時間
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3>【休日】の平均的な過ごし方 (1日あたり)</h3>
+                <div class="input-row">
+                    <label for="sleep-weekend">睡眠時間</label>
+                    <input type="number" id="sleep-weekend" min="0" max="24" step="0.5" value="8" required> 時間
+                </div>
+                <div class="input-row">
+                    <label for="life-weekend">生活必須時間 (食事・風呂・家事など)</label>
+                    <input type="number" id="life-weekend" min="0" max="24" step="0.5" value="4" required> 時間
+                </div>
+                <div class="input-row">
+                    <label for="leisure-weekend">最低限確保したい趣味・息抜きの時間</label>
+                    <input type="number" id="leisure-weekend" min="0" max="24" step="0.5" value="5" required> 時間
+                </div>
+            </div>
+
+            <div class="final-question">
+                <p>残った自由時間のうち、どれくらいを副業に充てたいですか？</p>
+                <div class="options">
+                    <label><input type="radio" name="dedication" value="0.3" checked> 少しだけ (30%)</label>
+                    <label><input type="radio" name="dedication" value="0.5"> 半分くらい (50%)</label>
+                    <label><input type="radio" name="dedication" value="0.8"> できるだけ多く (80%)</label>
+                </div>
+            </div>
+
+            <button type="submit">時間を計算する</button>
+        </form>
+
+        <div id="result-area">
+            <h2>診断結果</h2>
+            <p style="text-align:center;">あなたの1週間あたりの副業可能時間は…</p>
+            <div id="result-time">約 0 時間</div>
+            <p id="result-breakdown" class="breakdown"></p>
+            <div id="result-advice"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('time-calculator-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // 値の取得
+            const sleepWeekday = parseFloat(document.getElementById('sleep-weekday').value);
+            const workWeekday = parseFloat(document.getElementById('work-weekday').value);
+            const lifeWeekday = parseFloat(document.getElementById('life-weekday').value);
+
+            const sleepWeekend = parseFloat(document.getElementById('sleep-weekend').value);
+            const lifeWeekend = parseFloat(document.getElementById('life-weekend').value);
+            const leisureWeekend = parseFloat(document.getElementById('leisure-weekend').value);
+            
+            const dedication = parseFloat(document.querySelector('input[name="dedication"]:checked').value);
+
+            // 計算ロジック
+            const freeWeekday = 24 - (sleepWeekday + workWeekday + lifeWeekday);
+            const freeWeekend = 24 - (sleepWeekend + lifeWeekend + leisureWeekend);
+
+            const totalFreeTime = (freeWeekday > 0 ? freeWeekday * 5 : 0) + (freeWeekend > 0 ? freeWeekend * 2 : 0);
+            const sideHustleTime = totalFreeTime * dedication;
+
+            const sideHustleWeekday = (freeWeekday > 0 ? freeWeekday : 0) * dedication;
+            const sideHustleWeekend = (freeWeekend > 0 ? freeWeekend : 0) * dedication;
+
+            // アドバイスの生成
+            let advice = '';
+            if (sideHustleTime <= 0) {
+                advice = '現状、副業の時間を確保するのは難しいかもしれません。まずは、生活の中の小さなスキマ時間を見つけることから始めてみましょう。';
+            } else if (sideHustleTime < 5) {
+                advice = '<strong>【スキマ時間活用タイプ】</strong><br>週に5時間未満でも、アンケート回答や単発のライティングなど、短時間で完結する副業が可能です。通勤時間や寝る前の30分などを有効活用しましょう。';
+            } else if (sideHustleTime < 10) {
+                advice = '<strong>【週末集中タイプ】</strong><br>平日は無理せず、週末にまとまった時間を確保するのがおすすめです。Webライターや簡単な動画編集など、週末だけでも進められる仕事を探してみましょう。';
+            } else if (sideHustleTime < 20) {
+                advice = '<strong>【安定両立タイプ】</strong><br>週に10時間以上確保できるため、継続的な案件にも挑戦できます。オンラインアシスタントやSNS運用代行など、安定した収入につながる副業も視野に入ります。';
+            } else {
+                advice = '<strong>【本格挑戦タイプ】</strong><br>十分な時間を確保できるため、プログラミングやWebデザインなど、専門スキルを要する高単価な副業にも本格的に挑戦できます。大きく収入を伸ばせる可能性を秘めています。';
+            }
+
+            // 結果の表示
+            document.getElementById('result-time').innerText = `約 ${sideHustleTime.toFixed(1)} 時間`;
+            document.getElementById('result-breakdown').innerText = `(平日: 1日約${sideHustleWeekday.toFixed(1)}時間 / 休日: 1日約${sideHustleWeekend.toFixed(1)}時間)`;
+            document.getElementById('result-advice').innerHTML = advice;
+            
+            document.getElementById('result-area').style.display = 'block';
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
